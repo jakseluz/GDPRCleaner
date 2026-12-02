@@ -5,3 +5,12 @@ is a console tool (CLI) which operates on text/ CSV/ log files and searches them
 It uses a JSON file containing rules (handled by an external library), as well as the Boost library in order to parse command arguments efficiently.
 
 More: TBA soon.
+
+
+## Used tools
+- C++
+- CMake
+- nlohmann/json -> reads rules file and saves the final report
+- Boost.Program_options -> parses cli arguments and automatically generates required ones
+- Catch2 -> tests
+
