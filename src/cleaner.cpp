@@ -7,6 +7,10 @@ module;
 #include <algorithm>
 #include <regex>
 #include <charconv>
+#include <filesystem>
+#include <fstream>
+
+namespace fs = std::filesystem;
 
 module cleaner;
 
@@ -50,7 +54,7 @@ bool is_valid_ipv4(std::string_view ipv4){
     return true;
 }
 
-std::string anonymise(std::string_view original_text){
+std::string anonymise_text(std::string_view original_text){
     std::string result{};
     result.reserve(original_text.size());
     
@@ -88,4 +92,53 @@ std::string anonymise(std::string_view original_text){
     result.append(last_pos, original_text.end());
 
     return result;
+}
+
+
+bool anonymise(fs::path& input_path, fs::path& output_path){
+    if(!fs::exists(input_path)){
+        return false;
+    }
+
+    fs::path canonical_in = fs::weakly_canonical(input_path);
+    fs::path canonical_out = fs::weakly_canonical(output_path);
+
+    auto [in_end, out_pos] = std::mismatch(
+        canonical_in.begin(), canonical_in.end(),
+        canonical_out.begin(), canonical_out.end()
+    );
+    if (in_end == canonical_in.end()) {
+        throw std::runtime_error("The output catalogue cannot be located inside the input catalogue!");
+    }
+
+    std::vector<fs::path> files_to_process;
+
+    for(const auto& entry: fs::recursive_directory_iterator(
+            input_path, fs::directory_options::skip_permission_denied)){
+        if(entry.is_regular_file()){
+            files_to_process.push_back(entry.path());
+        }
+    }
+
+    for(const auto& input_file: files_to_process){
+        fs::path relative_path = fs::relative(input_file, input_path);
+        
+        fs::path output_file = output_path / relative_path;
+
+        // mkdir -p
+        if(output_file.has_parent_path()){
+            fs::create_directories(output_file.parent_path());
+        }
+
+        std::cout << "Processing file: " << input_file << " -> " << output_file << std::endl;
+        
+        anonymise_file(input_file, output_file);
+    }
+
+    return true;
+}
+
+
+bool anonymise_file(fs::path input_path, fs::path output_file){
+    return false;
 }

@@ -30,6 +30,8 @@ It uses a JSON file containing rules (handled by an external library), as well a
 - Catch2 -> tests
 
 # AI use
+**no code was generated and just copied without understanding**
 - to get an idea for a simple project **(just to fit the project requirements and to have more time for the thesis project)**
 - to construct the [Cmake file](./CMakeLists.txt)
 - to plan the implementation with its details
+- fragments of code responsible for dealing with directories
