@@ -27,6 +27,7 @@ target_sources(
         src/cleaner.cpp
     PUBLIC
         FILE_SET CXX_MODULES FILES
+            src/CLIOptions.cppm
             src/cleaner.cppm
 )
 
