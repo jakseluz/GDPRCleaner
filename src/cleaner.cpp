@@ -10,7 +10,7 @@ module;
 
 module cleaner;
 
-bool validatePESEL(std::string_view pesel_number){
+bool is_valid_PESEL(std::string_view pesel_number){
     if(pesel_number.size() != 11){
         return false;
     }
@@ -31,7 +31,7 @@ bool validatePESEL(std::string_view pesel_number){
 }
 
 
-bool validateIPv4(std::string_view ipv4){
+bool is_valid_ipv4(std::string_view ipv4){
     std::regex r(R"(\b(?:\d{1,3}\.){3}\d{1,3}\b)");
     if(!std::regex_match(ipv4.begin(), ipv4.end(), r)){
         return false;
@@ -54,10 +54,32 @@ std::string anonymise(std::string_view original_text){
     std::string result{};
     result.reserve(original_text.size());
     
-    std::regex r(R"(([\w!#\$%&'*+-/=?\^{|}]+@[A-Za-z.-]+\.[A-Za-z]{2,})|(\b(?:\d{1,3}\.){3}\d{1,3}\b)|(\b\d{11}\b))");
+    std::regex r(R"(([\w!#\$%&'*+-/=?\^{|}]+@[A-Za-z.-]+\.[A-Za-z]{2,})|(\b(?:\d{1,3}\.){3}\d{1,3}\b)|(\b\d{11}\b))"); // e-mail, IPv4, PESEL
 
     using SvRegexIt = std::regex_iterator<std::string_view::const_iterator>;
     SvRegexIt it(original_text.begin(), original_text.end(), r);
+    auto end = SvRegexIt();
 
-    return "";
+    auto last_pos = original_text.begin();
+
+    for(SvRegexIt i = it; i != end; i++){
+        /*std::match_results<std::string_view::const_iterator>*/const auto& match = *i;
+        result.append(last_pos, match[0].first);
+
+        if(match[1].matched){
+            
+        }
+        else if(match[2].matched){
+            std::string_view cand(match[2].first, match[2].second);
+
+        }else if(match[3].matched){
+            std::string_view cand(match[3].first, match[3].second);
+        }
+
+        last_pos = match[0].second;
+    }
+
+    result.append(last_pos, original_text.end());
+
+    return result;
 }
