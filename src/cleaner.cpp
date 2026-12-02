@@ -67,16 +67,22 @@ std::string anonymise(std::string_view original_text){
         result.append(last_pos, match[0].first);
 
         if(match[1].matched){
-            
+            result.append("[e-mail]");
+            last_pos = match[0].second;
         }
         else if(match[2].matched){
-            std::string_view cand(match[2].first, match[2].second);
-
+            std::string_view candidate(match[2].first, match[2].second);
+            if(is_valid_ipv4(candidate)){
+                result.append("[IPv4]");
+                last_pos = match[0].second;
+            }
         }else if(match[3].matched){
-            std::string_view cand(match[3].first, match[3].second);
+            std::string_view candidate(match[3].first, match[3].second);
+            if(is_valid_PESEL(candidate)){
+                result.append("[PESEL]");
+                last_pos = match[0].second;
+            }
         }
-
-        last_pos = match[0].second;
     }
 
     result.append(last_pos, original_text.end());
