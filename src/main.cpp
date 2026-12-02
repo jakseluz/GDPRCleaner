@@ -24,7 +24,7 @@ int main(int argc, char* argv[]){
         return 1;
     }
 
-    
+
     
     std::cout << "GDPRCleaner says \"H-E-L-L-O!\"" << std::endl;
 
