@@ -1,15 +1,23 @@
+module;
+
 #include <iostream>
 #include <filesystem>
 #include <boost/program_options.hpp>
+
+import CLIOptions;
+import cleaner;
 
 namespace po = boost::program_options;
 namespace fs = std::filesystem;
 
 int main(int argc, char* argv[]){
+    CLIOptions options;
+
     po::options_description desc("GDPRCleaner is meant to anonimize some data inside the text files\nCommand options:");
     desc.add_options()
-        ("help,h", "Prints this help message");
-        //("input,i", po::value<fs::path>());
+        ("help,h", "Prints this help message")
+        ("input,i", po::value<fs::path>(&options.input_path)->required(), "Path to the input catalogue")
+        ("output,o", po::value<fs::path>(&options.output_path)->required(), "Path to the output catalogue");
 
     po::variables_map vm;
     try{
@@ -19,8 +27,16 @@ int main(int argc, char* argv[]){
             std::cout << desc << std::endl;
             return 0;
         }
+        po::notify(vm);
     } catch (const po::error& e){
         std::cerr << "Invalid command: " << e.what() << std::endl << std::endl << desc << std::endl;
+        return 1;
+    }
+
+    try{
+        anonymise(options.input_path, options.output_path);
+    }catch(const std::exception& e){
+        std::cerr << "Serious problem: " << e.what() << std::endl;
         return 1;
     }
 

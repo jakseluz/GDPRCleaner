@@ -5,7 +5,7 @@ module;
 
 export module CLIOptions;
 
-struct CLIOptions {
+export struct CLIOptions {
     std::filesystem::path input_path;
     std::filesystem::path output_path;
     std::filesystem::path config_path = "config.json";
