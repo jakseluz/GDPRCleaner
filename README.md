@@ -1,20 +1,35 @@
+author: [jakseluz](https://github.com/jakseluz)
 # GDPRCleaner
 
 is a console tool (CLI) which operates on text/ CSV/ log files and searches them for personal data such as: e-mails, phone numbers, PESELs, IP addresses, credit card details, and then hashes them, to finally generate a report on what has been hidden.
 
 It uses a JSON file containing rules (handled by an external library), as well as the Boost library in order to parse command arguments efficiently.
 
-More: TBA soon.
+## Usage
+1. Clone the repository
+    ```bash
+    git clone https://github.com/jakseluz/GDPRCleaner.git
+    cd GDPRCleaner
+    ```
+2. Build the project
+    ```bash
+    cmake -S . -B build -G Ninja
+    cmake --build build
+    ```
+3. Run the GDPRCleaner with '-h' option to get info about its other options
+    ```bash
+    ./build/GDPRCleaner -h
+    ```
 
 
 ## Used tools
-- C++
+- C++ (20/23)
 - CMake
 - nlohmann/json -> reads rules file and saves the final report
 - Boost.Program_options -> parses cli arguments and automatically generates required ones
 - Catch2 -> tests
 
 # AI use
-- to get an idea for a simple project
+- to get an idea for a simple project **(just to fit the project requirements and to have more time for the thesis project)**
 - to construct the [Cmake file](./CMakeLists.txt)
-- to plan the implementation
+- to plan the implementation with its details
