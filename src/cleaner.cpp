@@ -131,7 +131,7 @@ bool anonymise(fs::path& input_path, fs::path& output_path){
         }
 
         std::cout << "Processing file: " << input_file << " -> " << output_file << std::endl;
-        
+
         anonymise_file(input_file, output_file);
     }
 
@@ -139,6 +139,26 @@ bool anonymise(fs::path& input_path, fs::path& output_path){
 }
 
 
-bool anonymise_file(fs::path input_path, fs::path output_file){
+bool anonymise_file(fs::path input_path, fs::path output_path){
+    std::ifstream in(input_path, std::ios::binary);
+
+    if(!in.is_open()){
+        throw std::runtime_error("Cannot open the file: " + input_path.string());
+    }
+
+    std::ostringstream buffer;
+    buffer << in.rdbuf();
+    std::string content = buffer.str();
+
+
+    std::string cleaned = anonymise_text(content);
+
+    
+    std::ofstream out(output_path, std::ios::binary);
+    if(!out.is_open()){
+        throw std::runtime_error("Cannot save the file: " + output_path.string());
+    }
+    out << cleaned;
+
     return false;
 }
