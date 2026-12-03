@@ -29,7 +29,7 @@ bool is_valid_PESEL(std::string_view pesel_number){
     int weights[] = {1, 3, 7, 9, 1, 3, 7, 9, 1, 3, 1};
     int sum = 0;
     for(int i = 0; i < 11; i++){
-        sum += weights[i] * pesel_number[i];
+        sum += weights[i] * (pesel_number[i] - '0');
     }
     return sum % 10 == 0;
 }
