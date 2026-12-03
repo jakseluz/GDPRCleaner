@@ -20,7 +20,21 @@ It uses a JSON file containing rules (handled by an external library), as well a
     ```bash
     ./build/GDPRCleaner -h
     ```
+## Tests
+(how to run them)\
 
+After the project is built, run:
+```bash
+./build/unit_tests
+```
+or
+```bash
+ctest --test-dir build --output-on-failure
+```
+or (if you want to run specific tests, where 'validators' is the name of a test case):
+```bash
+./build/unit_tests "[validators]"
+```
 
 ## Used tools
 - C++ (20/23)
@@ -30,8 +44,8 @@ It uses a JSON file containing rules (handled by an external library), as well a
     - filesystem (C++17)
 - CMake
 - Boost.Program_options -> parses cli arguments and automatically generates required ones
-<!--- Catch2 -> tests
-- nlohmann/json -> reads rules file and saves the final report-->
+- Catch2 -> tests
+<!--- nlohmann/json -> reads rules file and saves the final report-->
 
 # AI use
 **no code was generated and just copied without understanding**

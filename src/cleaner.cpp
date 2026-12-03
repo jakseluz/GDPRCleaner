@@ -14,7 +14,7 @@ namespace fs = std::filesystem;
 
 module cleaner;
 
-bool is_valid_PESEL(std::string_view pesel_number){
+bool is_valid_pesel(std::string_view pesel_number){
     if(pesel_number.size() != 11){
         return false;
     }
@@ -80,7 +80,7 @@ std::string anonymise_text(std::string_view original_text){
             }
         }else if(match[3].matched){
             std::string_view candidate(match[3].first, match[3].second);
-            if(is_valid_PESEL(candidate)){
+            if(is_valid_pesel(candidate)){
                 result.append("[PESEL]");
             }else{
                 result.append(candidate);
