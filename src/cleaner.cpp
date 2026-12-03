@@ -72,21 +72,22 @@ std::string anonymise_text(std::string_view original_text){
 
         if(match[1].matched){
             result.append("[e-mail]");
-            last_pos = match[0].second;
         }
         else if(match[2].matched){
             std::string_view candidate(match[2].first, match[2].second);
             if(is_valid_ipv4(candidate)){
                 result.append("[IPv4]");
-                last_pos = match[0].second;
             }
         }else if(match[3].matched){
             std::string_view candidate(match[3].first, match[3].second);
             if(is_valid_PESEL(candidate)){
                 result.append("[PESEL]");
-                last_pos = match[0].second;
+            }else{
+                result.append(candidate);
             }
         }
+
+        last_pos = match[0].second;
     }
 
     result.append(last_pos, original_text.end());
@@ -97,7 +98,7 @@ std::string anonymise_text(std::string_view original_text){
 
 bool anonymise(fs::path& input_path, fs::path& output_path){
     if(!fs::exists(input_path)){
-        return false;
+        throw std::runtime_error("Invalid input path!");
     }
 
     fs::path canonical_in = fs::weakly_canonical(input_path);
