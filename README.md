@@ -24,10 +24,14 @@ It uses a JSON file containing rules (handled by an external library), as well a
 
 ## Used tools
 - C++ (20/23)
+    - modules (C++20)
+    - string_views (C++17)
+    - ranges algorithm (C++20)
+    - filesystem (C++17)
 - CMake
-- nlohmann/json -> reads rules file and saves the final report
 - Boost.Program_options -> parses cli arguments and automatically generates required ones
-- Catch2 -> tests
+<!--- Catch2 -> tests
+- nlohmann/json -> reads rules file and saves the final report-->
 
 # AI use
 **no code was generated and just copied without understanding**
