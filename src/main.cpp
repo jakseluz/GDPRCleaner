@@ -12,13 +12,13 @@ namespace fs = std::filesystem;
 
 int main(int argc, char* argv[]){
     CLIOptions options;
+    std::string method = "mask";
 
     po::options_description desc("GDPRCleaner is meant to anonimize some data inside the text files\nCommand options:");
     desc.add_options()
         ("help,h", "Prints this help message")
         ("input,i", po::value<fs::path>(&options.input_path)->required(), "Path to the input catalogue")
         ("output,o", po::value<fs::path>(&options.output_path)->required(), "Path to the output catalogue")
-        ("config,c", po::value<fs::path>(&options.config_path)->default_value("config.json"), "JSON configuration file")
         ("report,r", po::value<fs::path>(&options.report_path)->default_value("report.json"), "JSON output report")
         ("mode,m", po::value<std::string>(&options.mode)->default_value("mask"), "Replacing mode (mask/ hash)");
 
@@ -33,13 +33,17 @@ int main(int argc, char* argv[]){
 
         po::notify(vm);
 
+        if(vm.count("mode")){
+            method = vm["mode"].as<std::string>();
+        }
+
     } catch (const po::error& e){
         std::cerr << "Invalid command: " << e.what() << std::endl << std::endl << desc << std::endl;
         return 1;
     }
 
     try{
-        anonymise(options.input_path, options.output_path, "hash");
+        anonymise(options.input_path, options.output_path, method);
     }catch(const std::exception& e){
         std::cerr << "Serious problem: " << e.what() << std::endl;
         return 1;

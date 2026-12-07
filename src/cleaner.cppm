@@ -2,6 +2,7 @@ module;
 
 #include <string_view>
 #include <filesystem>
+#include <format>
 
 namespace fs = std::filesystem;
 
