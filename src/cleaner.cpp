@@ -19,26 +19,12 @@ using json = nlohmann::json;
 module cleaner;
 
 
-Config load_config(const fs::path& config_path){
-    if (!fs::exists(config_path)){
-        return Config{};
-    }
+std::string hash_value(std::string_view value, std::string_view salt) {
+    std::size_t h1 = std::hash<std::string_view>{}(value);
+    std::size_t h2 = std::hash<std::string_view>{}(salt);
+    std::size_t combined = h1 ^ (h2 + 0x9e3779b9 + (h1 << 6) + (h1 >> 2));
 
-    std::ifstream file(config_path);
-    if(!file.is_open()){
-        throw std::runtime_error("Cannot open configuration file " + config_path.string());
-    }
-
-    json j = json::parse(file);
-
-    Config cfg;
-    // cfg.mask_pesel = j.value("mask_pesel", true);
-    // cfg.mask_email = j.value("mask_email", true);
-    // cfg.mask_ipv4 = j.value("mask_ipv4", true);
-    cfg.mode = j.value("mode", std::string{"hash"});
-    cfg.salt = j.value("salt", std::string{"shrek"});
-
-    return cfg;
+    return std::format("[HASH:{:016x}]", combined);
 }
 
 
@@ -82,7 +68,14 @@ bool is_valid_ipv4(std::string_view ipv4){
     return true;
 }
 
-std::string anonymise_text(std::string_view original_text, FileStat& stat){
+std::string apply_anonim(std::string mask, std::string_view mode, std::string_view value){
+    if(mode == "hash"){
+        return hash_value(value, "shrek");
+    }
+    return mask;
+}
+
+std::string anonymise_text(std::string_view original_text, FileStat& stat, std::string_view mode){
     std::string result{};
     result.reserve(original_text.size());
     
@@ -99,19 +92,22 @@ std::string anonymise_text(std::string_view original_text, FileStat& stat){
         result.append(last_pos, match[0].first);
 
         if(match[1].matched){
-            result.append("[e-mail]");
+            std::string_view candidate(match[1].first, match[1].second);
+            result.append(apply_anonim("[e-mail]", mode, candidate));
             ++stat.email_count;
         }
         else if(match[2].matched){
             std::string_view candidate(match[2].first, match[2].second);
             if(is_valid_ipv4(candidate)){
-                result.append("[IPv4]");
+                result.append(apply_anonim("[IPv4]", mode, candidate));
                 ++stat.ipv4_count;
+            }else{
+                result.append(candidate);
             }
         }else if(match[3].matched){
             std::string_view candidate(match[3].first, match[3].second);
             if(is_valid_pesel(candidate)){
-                result.append("[PESEL]");
+                result.append(apply_anonim("[PESEL]", mode, candidate));
                 ++stat.pesel_count;
             }else{
                 result.append(candidate);
@@ -169,7 +165,7 @@ ScanReport anonymise(fs::path& input_path, fs::path& output_path, std::string_vi
         FileStat stat;
         stat.filename = input_file.filename().string();
 
-        anonymise_file(input_file, output_file, stat);
+        anonymise_file(input_file, output_file, stat, mode);
 
         report.total_files_processed++;
         report.total_pesel += stat.pesel_count;
@@ -182,7 +178,7 @@ ScanReport anonymise(fs::path& input_path, fs::path& output_path, std::string_vi
 }
 
 
-bool anonymise_file(fs::path input_path, fs::path output_path, FileStat& stat){
+bool anonymise_file(fs::path input_path, fs::path output_path, FileStat& stat, std::string_view mode){
     std::ifstream in(input_path, std::ios::binary);
 
     if(!in.is_open()){
@@ -194,7 +190,7 @@ bool anonymise_file(fs::path input_path, fs::path output_path, FileStat& stat){
     std::string content = buffer.str();
 
 
-    std::string cleaned = anonymise_text(content, stat);
+    std::string cleaned = anonymise_text(content, stat, mode);
 
     
     std::ofstream out(output_path, std::ios::binary);
