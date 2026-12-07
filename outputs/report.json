@@ -1,0 +1,19 @@
+{
+    "files": [
+        {
+            "email": 2,
+            "file": "logs.txt",
+            "ipv4": 2,
+            "pesel": 1
+        }
+    ],
+    "summary": {
+        "by_type": {
+            "email": 2,
+            "ipv4": 2,
+            "pesel": 1
+        },
+        "files_processed": 1,
+        "total_anonymized": 5
+    }
+}

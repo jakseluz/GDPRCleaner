@@ -11,6 +11,7 @@ module;
 #include <fstream>
 #include <functional>
 #include <nlohmann/json.hpp>
+#include <vector>
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;
@@ -81,7 +82,7 @@ bool is_valid_ipv4(std::string_view ipv4){
     return true;
 }
 
-std::string anonymise_text(std::string_view original_text){
+std::string anonymise_text(std::string_view original_text, FileStat& stat){
     std::string result{};
     result.reserve(original_text.size());
     
@@ -99,16 +100,19 @@ std::string anonymise_text(std::string_view original_text){
 
         if(match[1].matched){
             result.append("[e-mail]");
+            ++stat.email_count;
         }
         else if(match[2].matched){
             std::string_view candidate(match[2].first, match[2].second);
             if(is_valid_ipv4(candidate)){
                 result.append("[IPv4]");
+                ++stat.ipv4_count;
             }
         }else if(match[3].matched){
             std::string_view candidate(match[3].first, match[3].second);
             if(is_valid_pesel(candidate)){
                 result.append("[PESEL]");
+                ++stat.pesel_count;
             }else{
                 result.append(candidate);
             }
@@ -123,7 +127,7 @@ std::string anonymise_text(std::string_view original_text){
 }
 
 
-bool anonymise(fs::path& input_path, fs::path& output_path, std::string_view mode){
+ScanReport anonymise(fs::path& input_path, fs::path& output_path, std::string_view mode){
     if(!fs::exists(input_path)){
         throw std::runtime_error("Invalid input path!");
     }
@@ -148,6 +152,8 @@ bool anonymise(fs::path& input_path, fs::path& output_path, std::string_view mod
         }
     }
 
+    ScanReport report{};
+
     for(const auto& input_file: files_to_process){
         fs::path relative_path = fs::relative(input_file, input_path);
         
@@ -160,14 +166,23 @@ bool anonymise(fs::path& input_path, fs::path& output_path, std::string_view mod
 
         std::cout << "Processing file: " << input_file << " -> " << output_file << std::endl;
 
-        anonymise_file(input_file, output_file);
+        FileStat stat;
+        stat.filename = input_file.filename().string();
+
+        anonymise_file(input_file, output_file, stat);
+
+        report.total_files_processed++;
+        report.total_pesel += stat.pesel_count;
+        report.total_email += stat.email_count;
+        report.total_ipv4  += stat.ipv4_count;
+        report.files.push_back(std::move(stat));
     }
 
-    return true;
+    return report;
 }
 
 
-bool anonymise_file(fs::path input_path, fs::path output_path){
+bool anonymise_file(fs::path input_path, fs::path output_path, FileStat& stat){
     std::ifstream in(input_path, std::ios::binary);
 
     if(!in.is_open()){
@@ -179,7 +194,7 @@ bool anonymise_file(fs::path input_path, fs::path output_path){
     std::string content = buffer.str();
 
 
-    std::string cleaned = anonymise_text(content);
+    std::string cleaned = anonymise_text(content, stat);
 
     
     std::ofstream out(output_path, std::ios::binary);
@@ -189,4 +204,35 @@ bool anonymise_file(fs::path input_path, fs::path output_path){
     out << cleaned;
 
     return false;
+}
+
+void save_report(const ScanReport& report, const fs::path& output_report_path){
+    nlohmann::json j;
+
+    j["summary"] = {
+        {"files_processed", report.total_files_processed},
+        {"total_anonymized", report.total_pesel + report.total_email + report.total_ipv4},
+        {"by_type", {
+            {"pesel", report.total_pesel},
+            {"email", report.total_email},
+            {"ipv4",  report.total_ipv4}
+        }}
+    };
+
+    j["files"] = nlohmann::json::array();
+    for (const auto& f : report.files) {
+        j["files"].push_back({
+            {"file",  f.filename},
+            {"pesel", f.pesel_count},
+            {"email", f.email_count},
+            {"ipv4",  f.ipv4_count}
+        });
+    }
+
+    std::ofstream out(output_report_path);
+    if (!out.is_open()) {
+        throw std::runtime_error("Nie mozna zapisac raportu: " + output_report_path.string());
+    }
+
+    out << j.dump(4) << '\n';
 }

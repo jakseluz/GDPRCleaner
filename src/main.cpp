@@ -43,7 +43,11 @@ int main(int argc, char* argv[]){
     }
 
     try{
-        anonymise(options.input_path, options.output_path, method);
+        ScanReport report = anonymise(options.input_path, options.output_path, method);
+
+        if(vm.count("report")){
+            save_report(report, options.report_path);
+        }
     }catch(const std::exception& e){
         std::cerr << "Serious problem: " << e.what() << std::endl;
         return 1;
