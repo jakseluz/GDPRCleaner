@@ -9,10 +9,38 @@ module;
 #include <charconv>
 #include <filesystem>
 #include <fstream>
+#include <functional>
+#include <format>
+#include <nlohmann/json.hpp>
 
 namespace fs = std::filesystem;
+using json = nlohmann::json;
 
 module cleaner;
+
+
+Config load_config(const fs::path& config_path){
+    if (!fs::exists(config_path)){
+        return Config{};
+    }
+
+    std::ifstream file(config_path);
+    if(!file.is_open()){
+        throw std::runtime_error("Cannot open configuration file " + config_path.string());
+    }
+
+    json j = json::parse(file);
+
+    Config cfg;
+    // cfg.mask_pesel = j.value("mask_pesel", true);
+    // cfg.mask_email = j.value("mask_email", true);
+    // cfg.mask_ipv4 = j.value("mask_ipv4", true);
+    cfg.mode = j.value("mode", std::string{"hash"});
+    cfg.salt = j.value("salt", std::string{"shrek"});
+
+    return cfg;
+}
+
 
 bool is_valid_pesel(std::string_view pesel_number){
     if(pesel_number.size() != 11){
@@ -96,7 +124,7 @@ std::string anonymise_text(std::string_view original_text){
 }
 
 
-bool anonymise(fs::path& input_path, fs::path& output_path){
+bool anonymise(fs::path& input_path, fs::path& output_path, std::string_view mode){
     if(!fs::exists(input_path)){
         throw std::runtime_error("Invalid input path!");
     }

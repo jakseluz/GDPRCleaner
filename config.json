@@ -1,10 +1,4 @@
 {
-  "mask_email": true,
-  "mask_pesel": true,
-  "mask_ipv4": true,
-  "labels": {
-    "email": "[EMAIL_HIDDEN]",
-    "pesel": "[PESEL_HIDDEN]",
-    "ipv4": "[IP_HIDDEN]"
-  }
+  "mode": "hash",
+  "salt": "shrek"
 }

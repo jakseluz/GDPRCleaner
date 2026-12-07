@@ -17,7 +17,10 @@ int main(int argc, char* argv[]){
     desc.add_options()
         ("help,h", "Prints this help message")
         ("input,i", po::value<fs::path>(&options.input_path)->required(), "Path to the input catalogue")
-        ("output,o", po::value<fs::path>(&options.output_path)->required(), "Path to the output catalogue");
+        ("output,o", po::value<fs::path>(&options.output_path)->required(), "Path to the output catalogue")
+        ("config,c", po::value<fs::path>(&options.config_path)->default_value("config.json"), "JSON configuration file")
+        ("report,r", po::value<fs::path>(&options.report_path)->default_value("report.json"), "JSON output report")
+        ("mode,m", po::value<std::string>(&options.mode)->default_value("mask"), "Replacing mode (mask/ hash)");
 
     po::variables_map vm;
     try{
@@ -27,14 +30,16 @@ int main(int argc, char* argv[]){
             std::cout << desc << std::endl;
             return 0;
         }
+
         po::notify(vm);
+
     } catch (const po::error& e){
         std::cerr << "Invalid command: " << e.what() << std::endl << std::endl << desc << std::endl;
         return 1;
     }
 
     try{
-        anonymise(options.input_path, options.output_path);
+        anonymise(options.input_path, options.output_path, "hash");
     }catch(const std::exception& e){
         std::cerr << "Serious problem: " << e.what() << std::endl;
         return 1;
