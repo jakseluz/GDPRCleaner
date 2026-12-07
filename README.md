@@ -41,6 +41,7 @@ or (if you want to run specific tests, where 'validators' is the name of a test 
     - modules (C++20)
     - string_views (C++17)
     - ranges algorithm (C++20)
+    - regex
     - filesystem (C++17)
 - CMake
 - Boost.Program_options -> parses cli arguments and automatically generates required ones
