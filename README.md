@@ -53,3 +53,5 @@ or (if you want to run specific tests, where 'validators' is the name of a test 
 - to construct the [Cmake file](./CMakeLists.txt)
 - to plan the implementation with its details
 - fragments of code responsible for dealing with directories
+- code for calculating hashes and report generating
+- debugging (including a story about a Polish character inside the project directory path :P)
